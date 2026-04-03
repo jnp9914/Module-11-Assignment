@@ -19,6 +19,9 @@ def ticket_holder_info():
     and checks if they are a member of the movie club'''
 
     ticket_holder = input("What is the name of the ticket holder? ")
+    # IMPROVEMENT: No maximum length check on ticket_holder input. A very long
+    # name could cause performance issues or unexpected behavior downstream.
+    # Recommend adding: if len(ticket_holder) > 100: ticket_holder = ticket_holder[:100]
     if ticket_holder == "":
         ticket_holder = "Guest"
     print(f"Welcome to the Virtual Movie Night, {ticket_holder}!")
@@ -26,6 +29,9 @@ def ticket_holder_info():
     try:
         with open("movie_ticket_holders.txt", "r", encoding="utf-8") as file:
             movie_ticket_holders = [line.strip() for line in file]
+    # SECURITY: Membership is granted based solely on name-matching from a plain
+    # text file with no integrity verification. Anyone with file system access
+    # could manually add their name to receive unauthorized discounts.
     except FileNotFoundError:
         movie_ticket_holders = []
 
@@ -40,6 +46,9 @@ def ticket_holder_info():
         while member_status.lower() not in ["yes", "no"]:
             member_status = input("Would you like to become a member of our movie club? (yes/no) ")
             if member_status.lower() == "yes":
+                # SECURITY: ticket_holder is written directly to file without
+                # sanitization. A user could inject newline characters (e.g. '\n')
+                # to corrupt the file or spoof additional fake member entries.
                 with open("movie_ticket_holders.txt", "a", encoding="utf-8") as file:
                     file.write(f"{ticket_holder}\n")
                 movie_ticket_holders.append(ticket_holder)
@@ -70,6 +79,9 @@ def calculate_total_cost(movie_ticket, popcorn_buckets, drinks):
 def validate_email(email):
     """a function that validates email format, intaking the user's input"""
 
+    # SECURITY: This regex pattern is too permissive. It does not enforce a
+    # minimum TLD length, allows consecutive dots, and could pass malformed
+    # addresses. Consider using the 'email-validator' library for stricter checks.
     pattern = r"^[\w\.-]+@[\w\.-]+\.\w+$"
 
     if not re.match(pattern, email):
